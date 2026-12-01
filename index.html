@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Republic RD Chronology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: party game at the district office, a bit of ranger-station humor.
+   IDEA: a routed-wood Forest Service trail sign + a trail you hike forward in time.
+   PICTURE: layered Kettle Range ridges and pines behind a carved brown sign; the timeline is the trail.
+   COLOUR and TYPE: sign brown + routed sign-yellow, pine green, fire orange for misses; Zilla Slab + Source Sans 3.
+   LAYOUT: sign hero, then the playing board: scoreboard, drawn card, trail of placed cards. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e6ebe0,#0f1914);--ink:light-dark(#1a281e,#e4eadc);--mute:light-dark(#4f5e52,#a7b3a6);
+--panel:light-dark(#ffffff,#18261e);--line:light-dark(#c9d2c2,#2c3d32);
+--wood:#5b3a22;--wood2:#3d2614;--letter:#f2d27c;--pine:#23452d;--pine2:#2f5a3a;
+--yellow:#f2b631;--bad:#d1502c;--good:#3d8b47}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3,.slab{font-family:"Zilla Slab",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,3vw,32px);text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--wood);background:var(--panel);font-weight:700;cursor:pointer}
+button.primary{background:var(--wood);color:var(--letter);border-color:var(--wood2)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{font-size:16px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+/* hero */
+.hero{position:relative;height:clamp(260px,38vw,400px);overflow:hidden;background:#8fb7c9}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.sign{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(620px,88vw);text-align:center;
+background:repeating-linear-gradient(0deg,#5b3a22 0 13px,#553620 13px 15px,#61402a 15px 27px);color:var(--letter);
+border:5px solid var(--wood2);border-radius:14px;padding:clamp(14px,2.4vw,24px) 16px;box-shadow:0 12px 0 -4px rgba(0,0,0,.25),inset 0 0 0 3px #6e4a2f}
+.sign small{display:block;font:700 clamp(13px,1.6vw,17px)/1.2 "Zilla Slab",serif;letter-spacing:.02em}
+.sign h1{font-size:clamp(40px,7vw,72px);text-shadow:0 2px 0 #2a1709;margin:.08em 0}
+.sign p{margin:0;font-size:clamp(13px,1.5vw,16px);color:#e9d9a8}
+.post{position:absolute;bottom:0;width:22px;height:40%;background:linear-gradient(90deg,#3d2614,#5b3a22,#3d2614)}
+/* setup */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label{font-weight:600;display:block;margin:10px 0 4px}
+.teams input{width:100%;margin-bottom:8px}
+textarea{width:100%;min-height:300px;font-size:15px;line-height:1.5;resize:vertical}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.err{color:var(--bad);font-weight:700;min-height:1.4em}
+/* play */
+.score{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.chip{display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-weight:700}
+.chip b{font-family:"Zilla Slab",serif;font-size:20px}
+.chip.on{border-color:var(--yellow);box-shadow:0 0 0 3px color-mix(in srgb,var(--yellow) 35%,transparent)}
+.turn{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.mystery{width:230px;min-height:170px;border-radius:14px;padding:16px;background:var(--pine);color:#eef3e6;border:4px solid #183321;
+display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 8px 0 -2px rgba(0,0,0,.2)}
+.mystery .yr{font:700 40px/1 "Zilla Slab",serif;color:var(--yellow)}
+.mystery .tx{font-size:18px;font-weight:600;line-height:1.3}
+.status h2{margin-bottom:8px}
+.status p{margin:0 0 12px;color:var(--mute);max-width:60ch}
+.result{font:700 22px/1.2 "Zilla Slab",serif;margin-bottom:12px}
+.result.good{color:var(--good)}.result.bad{color:var(--bad)}
+.trailwrap{margin-top:26px;position:relative}
+.trail{display:flex;align-items:stretch;gap:0;overflow-x:auto;padding:18px 4px 26px;scroll-snap-type:x proximity;
+background:linear-gradient(transparent calc(100% - 14px),color-mix(in srgb,var(--wood) 55%,transparent) calc(100% - 14px) calc(100% - 8px),transparent calc(100% - 8px))}
+.tc{flex:none;width:168px;scroll-snap-align:center;border-radius:12px;padding:12px;background:var(--wood);color:var(--letter);border:3px solid var(--wood2);
+display:flex;flex-direction:column;gap:6px;position:relative}
+.tc .yr{font:700 30px/1 "Zilla Slab",serif}
+.tc .tx{color:#f3e7c4;font-size:15px;line-height:1.3}
+.tc.new{outline:4px solid var(--good);outline-offset:2px}
+.tc.anchor::after{content:"Trailhead";position:absolute;top:-11px;left:10px;background:var(--yellow);color:#2a1709;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px}
+.slot{flex:none;width:22px;margin:0 3px;border-radius:10px;border:0;background:none;padding:0;min-height:0}
+.trail.picking .slot{width:56px;border:3px dashed var(--pine2);background:color-mix(in srgb,var(--pine2) 12%,transparent);color:var(--pine2);
+font:700 13px/1.1 "Source Sans 3";writing-mode:vertical-rl;transform:rotate(180deg)}
+.trail.picking .slot:hover,.trail.picking .slot.over{background:var(--yellow);border-color:var(--wood);color:#2a1709}
+.slot.pending{width:168px!important;writing-mode:horizontal-tb!important;transform:none!important;background:var(--pine)!important;border:4px solid var(--yellow)!important;
+color:#eef3e6!important;text-align:left;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:default}
+.slot.pending .yr{font:700 30px/1 "Zilla Slab",serif;color:var(--yellow)}
+.slot.pending .tx{font-size:15px;line-height:1.3;font-weight:600}
+.dispute{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.dispute span{font-weight:700;margin-right:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;color:var(--mute)}
+.flip{animation:flip .55s ease}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+@media(prefers-reduced-motion:reduce){.flip{animation:none}}
+.win{position:fixed;inset:0;background:rgba(10,20,14,.72);display:none;place-items:center;padding:16px;z-index:5}
+.win.show{display:grid}
+.win .sign{position:static;transform:none}
+.win .row{justify-content:center;margin-top:14px}
+.win button{border-color:var(--letter)}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.turn{grid-template-columns:minmax(0,1fr)}.mystery{width:100%;min-height:140px}.post{display:none}}
+</style>
+</head>
+<body>
+<header class="hero" aria-label="Republic Ranger District Chronology">
+<svg viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c98a"/><stop offset=".55" stop-color="#c9dccf"/><stop offset="1" stop-color="#9fc1c9"/></linearGradient>
+<symbol id="pine" viewBox="0 0 40 100"><rect x="17" y="80" width="6" height="20" fill="#3d2614"/><polygon points="20,0 34,30 26,30 38,55 28,55 40,84 0,84 12,55 2,55 14,30 6,30"/></symbol>
+</defs>
+<rect width="1200" height="400" fill="url(#sky)"/>
+<circle cx="930" cy="120" r="46" fill="#fbe3a6" opacity=".9"/>
+<path d="M0 250 L120 170 L230 220 L360 130 L470 200 L590 150 L720 215 L850 140 L980 205 L1100 160 L1200 200 V400 H0Z" fill="#7d9aa0"/>
+<path d="M0 290 L150 220 L280 270 L420 200 L560 265 L700 215 L840 270 L1000 210 L1200 260 V400 H0Z" fill="#4f7363"/>
+<g fill="#2f5a3a">
+<use href="#pine" x="20" y="250" width="40" height="100"/><use href="#pine" x="70" y="230" width="52" height="130"/><use href="#pine" x="140" y="262" width="36" height="90"/>
+<use href="#pine" x="980" y="240" width="50" height="125"/><use href="#pine" x="1040" y="260" width="38" height="96"/><use href="#pine" x="1100" y="225" width="56" height="140"/>
+</g>
+<path d="M0 340 Q300 300 600 330 T1200 320 V400 H0Z" fill="#23452d"/>
+<g fill="#183321">
+<use href="#pine" x="-10" y="270" width="60" height="150"/><use href="#pine" x="200" y="300" width="44" height="110"/><use href="#pine" x="300" y="285" width="52" height="130"/>
+<use href="#pine" x="860" y="290" width="48" height="120"/><use href="#pine" x="1150" y="262" width="64" height="160"/>
+</g>
+</svg>
+<div class="post" style="left:calc(50% - min(220px,30vw))"></div><div class="post" style="left:calc(50% + min(198px,28vw))"></div>
+<div class="sign">
+<small>Colville National Forest · Republic Ranger District</small>
+<h1>Chronology</h1>
+<p>Put the district's history in order. Miss, and the card goes to the burn pile.</p>
+</div>
+</header>
+
+<main>
+<section id="setup" class="band"><div class="wrap grid">
+<div class="card">
+<h2>Crews</h2>
+<label for="nTeams">Number of teams</label>
+<select id="nTeams"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select>
+<label>Team names</label>
+<div class="teams" id="teamNames"></div>
+<label for="target">Cards on the trail to win (including the trailhead card)</label>
+<select id="target"><option>6</option><option>8</option><option selected>10</option><option>12</option></select>
+<p class="err" id="err"></p>
+<div class="row"><button class="primary" id="startBtn">Start the game</button></div>
+</div>
+<div class="card">
+<h2>The deck</h2>
+<p class="note">One card per line: <strong>year | event</strong>. Lines that don't match are skipped. Your edits are saved in this browser.</p>
+<textarea id="deck" aria-label="Deck cards, one per line" spellcheck="false"></textarea>
+<div class="row" style="justify-content:space-between;margin-top:10px">
+<span class="note" id="deckCount"></span>
+<button id="sampleBtn">Restore sample deck</button>
+</div>
+<p class="note">The sample deck is general Forest Service and NE Washington history, a stand-in until you add district lore.</p>
+</div>
+</div></section>
+
+<section id="play" class="band" hidden><div class="wrap">
+<div class="score" id="score"></div>
+<div class="turn">
+<div class="mystery" id="mystery" draggable="true" aria-live="polite"></div>
+<div class="status" id="status"></div>
+</div>
+<div class="trailwrap"><div class="trail" id="trail" aria-label="Team timeline"></div></div>
+<div class="bar">
+<span id="left"></span>
+<div class="row"><button id="undoBtn">Undo last turn</button><button id="quitBtn">End game</button></div>
+</div>
+</div></section>
+</main>
+
+<div class="win" id="win" role="dialog" aria-modal="true" aria-labelledby="winName">
+<div class="sign" style="width:min(560px,92vw)">
+<small>Fire's out. Season's over.</small>
+<h1 id="winName" style="font-size:clamp(34px,6vw,56px)"></h1>
+<p id="winSub"></p>
+<div class="row"><button class="primary" id="againBtn">Play again</button><button id="setupBtn">Back to setup</button></div>
+</div>
+</div>
+
+<script>
+{
+const SAMPLE=`1891 | Congress passes the Forest Reserve Act
+1896 | North Half of the Colville Reservation opens to mining, kicking off the Republic gold rush
+1905 | The U.S. Forest Service is created, with Gifford Pinchot as its first Chief
+1907 | Colville National Forest is established
+1910 | The Big Burn scorches about 3 million acres across Idaho, Montana and Washington
+1916 | The National Park Service is created (not us, but close)
+1933 | The Civilian Conservation Corps is founded and starts building trails and lookouts
+1939 | First smokejumper experiments take place near Winthrop, WA
+1942 | Grand Coulee Dam is completed, filling Lake Roosevelt
+1944 | Smokey Bear makes his first poster appearance
+1950 | A real bear cub, rescued from a New Mexico wildfire, becomes the living Smokey
+1960 | Multiple-Use Sustained-Yield Act is signed
+1964 | The Wilderness Act is signed
+1970 | The National Environmental Policy Act (NEPA) takes effect
+1973 | The Endangered Species Act is signed
+1976 | The National Forest Management Act is signed
+1980 | Mount St. Helens erupts
+1984 | Salmo-Priest Wilderness is designated on the Colville NF
+1988 | Fires burn roughly a third of Yellowstone
+1994 | South Canyon Fire on Storm King Mountain, Colorado
+2001 | Thirtymile Fire in the Chewuch River canyon, Okanogan County
+2015 | Okanogan Complex becomes Washington's largest wildfire to date`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const DEF=['Engine Crew','Timber Cruisers','Front Desk','Trail Crew','Lookouts','Fuels'];
+let names=JSON.parse(store.get('rrd-names')||'null')||DEF.slice();
+let S=null,hist=[];
+
+const parse=txt=>txt.split('\n').map(l=>l.match(/^\s*(\d{1,4})\s*[|\t]\s*(.+?)\s*$/)).filter(Boolean).map((m,i)=>({y:+m[1],t:m[2],id:i}));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function renderNames(){
+  const n=+$('nTeams').value;
+  $('teamNames').innerHTML=Array.from({length:n},(_,i)=>`<input id="tn${i}" aria-label="Team ${i+1} name" value="${esc(names[i]||DEF[i])}">`).join('');
+}
+function deckInfo(){const n=parse($('deck').value).length;$('deckCount').textContent=n+' cards ready';store.set('rrd-deck',$('deck').value)}
+
+function start(){
+  const n=+$('nTeams').value;
+  names=Array.from({length:n},(_,i)=>($('tn'+i).value.trim()||DEF[i]));
+  store.set('rrd-names',JSON.stringify(names));
+  const deck=shuffle(parse($('deck').value));
+  if(deck.length<n*2){$('err').textContent=`Need at least ${n*2} cards for ${n} teams.`;return}
+  $('err').textContent='';
+  S={teams:names.map(nm=>({name:nm,cards:[{...deck.pop(),anchor:true}],added:[]})),deck,cur:0,card:null,pend:null,phase:'pick',msg:null,target:+$('target').value,newId:null};
+  hist=[];$('setup').hidden=true;$('play').hidden=false;$('win').classList.remove('show');
+  draw();
+}
+function draw(){
+  if(!S.deck.length){finish(true);return}
+  S.card=S.deck.pop();S.pend=null;S.phase='pick';S.msg=null;S.newId=null;render();
+}
+function place(i){if(S.phase!=='pick')return;S.pend=i;S.phase='placed';render()}
+function reveal(disp){
+  hist.push(JSON.stringify(S));
+  const t=S.teams[S.cur],c=S.card,i=S.pend,cs=t.cards;
+  const ok=(!cs[i-1]||cs[i-1].y<=c.y)&&(!cs[i]||c.y<=cs[i].y);
+  let msg='';
+  if(ok){cs.splice(i,0,c);t.added.push(c.id);S.newId=c.id;msg=`Right on the line. ${c.y} it is.`;
+    if(disp!=null){const d=S.teams[disp],lost=d.added.pop();
+      if(lost!=null){d.cards=d.cards.filter(x=>x.id!==lost);msg+=` ${d.name}'s dispute failed, and they lose their newest card.`}
+      else msg+=` ${d.name}'s dispute failed, but they have nothing to lose yet.`}}
+  else{const where=cs.findIndex(x=>x.y>c.y);
+    if(disp!=null){const d=S.teams[disp],k=d.cards.findIndex(x=>x.y>c.y);d.cards.splice(k<0?d.cards.length:k,0,c);d.added.push(c.id);msg=`Off trail. It was ${c.y}. ${d.name} called it and steals the card.`}
+    else msg=`Off trail. It was ${c.y}. Card goes to the burn pile.`}
+  S.msg={ok,text:msg};S.phase='revealed';render();
+  const w=S.teams.find(x=>x.cards.length>=S.target);if(w)setTimeout(()=>finish(false,w),900);
+}
+function next(){S.cur=(S.cur+1)%S.teams.length;draw()}
+function finish(empty,w){
+  if(!w){const max=Math.max(...S.teams.map(t=>t.cards.length));w=S.teams.filter(t=>t.cards.length===max);w=w.length>1?{name:w.map(t=>t.name).join(' & '),tie:true}:w[0]}
+  $('winName').textContent=w.tie?`Tie: ${w.name}`:`${w.name} wins`;
+  $('winSub').textContent=empty?'The deck ran out, so the longest trail takes it.':`First to ${S.target} cards on the trail.`;
+  $('win').classList.add('show');$('againBtn').focus();
+}
+function render(){
+  const t=S.teams[S.cur],c=S.card;
+  $('score').innerHTML=S.teams.map((x,i)=>`<div class="chip${i===S.cur?' on':''}">${esc(x.name)} <b>${x.cards.length}</b></div>`).join('');
+  const rev=S.phase==='revealed';
+  $('mystery').innerHTML=`<div class="yr${rev?' flip':''}">${rev?c.y:'????'}</div><div class="tx">${esc(c.t)}</div>`;
+  $('mystery').draggable=S.phase==='pick';
+  let h=`<h2>${esc(t.name)}'s turn</h2>`;
+  if(S.phase==='pick')h+=`<p>Read the card out loud, then tap a gap on the trail where it belongs. Ties count either way.</p>`;
+  else if(S.phase==='placed')h+=`<p>Last chance to change your mind. Tap a different gap to move it.</p><div class="row"><button class="primary" id="lockBtn">Lock it in</button></div>
+    <div class="dispute row"><span>Dispute!</span>${S.teams.map((x,i)=>i===S.cur?'':`<button data-d="${i}">${esc(x.name)}</button>`).join('')}</div>
+    <p class="note">A disputing team steals the card if the placement is wrong, and loses its newest card if the placement is right.</p>`;
+  else h+=`<div class="result ${S.msg.ok?'good':'bad'}">${esc(S.msg.text)}</div><div class="row"><button class="primary" id="nextBtn">Next team: ${esc(S.teams[(S.cur+1)%S.teams.length].name)}</button></div>`;
+  $('status').innerHTML=h;
+  const tr=$('trail'),picking=S.phase!=='revealed';tr.className='trail'+(picking?' picking':'');
+  const slot=i=>S.phase==='placed'&&S.pend===i?`<button class="slot pending" aria-label="Your placement"><span class="yr">????</span><span class="tx">${esc(c.t)}</span></button>`
+    :picking?`<button class="slot" data-s="${i}" aria-label="Place here">Place here</button>`:'<span class="slot"></span>';
+  tr.innerHTML=t.cards.map((x,i)=>slot(i)+`<div class="tc${x.anchor?' anchor':''}${x.id===S.newId?' new':''}"><span class="yr${x.id===S.newId?' flip':''}">${x.y}</span><span class="tx">${esc(x.t)}</span></div>`).join('')+slot(t.cards.length);
+  $('left').textContent=`${S.deck.length} cards left in the deck · first to ${S.target} wins`;
+  $('undoBtn').disabled=!hist.length;
+  const nb=$('nextBtn');if(nb)nb.focus();
+  const p=tr.querySelector('.pending,.new');if(p)p.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+}
+
+$('nTeams').addEventListener('change',()=>{for(let i=0;i<6;i++){const e=$('tn'+i);if(e)names[i]=e.value}renderNames()});
+$('deck').addEventListener('input',deckInfo);
+$('sampleBtn').addEventListener('click',()=>{$('deck').value=SAMPLE;deckInfo()});
+$('startBtn').addEventListener('click',start);
+$('trail').addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s)place(+s.dataset.s)});
+$('status').addEventListener('click',e=>{if(e.target.id==='lockBtn')reveal(null);else if(e.target.id==='nextBtn')next();else{const d=e.target.closest('[data-d]');if(d)reveal(+d.dataset.d)}});
+$('undoBtn').addEventListener('click',()=>{if(!hist.length)return;S=JSON.parse(hist.pop());S.phase='placed';S.msg=null;S.newId=null;$('win').classList.remove('show');render()});
+$('quitBtn').addEventListener('click',()=>finish(true));
+$('againBtn').addEventListener('click',start);
+$('setupBtn').addEventListener('click',()=>{$('win').classList.remove('show');$('play').hidden=true;$('setup').hidden=false;renderNames()});
+$('mystery').addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain','card')});
+$('trail').addEventListener('dragover',e=>{const s=e.target.closest('[data-s]');if(s){e.preventDefault();s.classList.add('over')}});
+$('trail').addEventListener('dragleave',e=>{const s=e.target.closest('[data-s]');if(s)s.classList.remove('over')});
+$('trail').addEventListener('drop',e=>{const s=e.target.closest('[data-s]');if(s){e.preventDefault();place(+s.dataset.s)}});
+
+$('deck').value=store.get('rrd-deck')||SAMPLE;deckInfo();renderNames();
+}
+</script>
+</body>
+</html>
