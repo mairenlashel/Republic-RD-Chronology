@@ -228,7 +228,7 @@ function draw(){
   if(!S.deck.length){finish(true);return}
   S.card=S.deck.pop();S.pend=null;S.phase='pick';S.msg=null;S.newId=null;render();
 }
-function place(i){if(S.phase!=='pick')return;S.pend=i;S.phase='placed';render()}
+function place(i){if(S.phase==='revealed')return;S.pend=i;S.phase='placed';render()}
 function reveal(disp){
   hist.push(JSON.stringify(S));
   const t=S.teams[S.cur],c=S.card,i=S.pend,cs=t.cards;
